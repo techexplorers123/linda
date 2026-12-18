@@ -77,7 +77,8 @@ _COPY_ENV_KEYS = (
 	"STEAM_COMPAT_DATA_PATH",
 	"STEAM_COMPAT_CLIENT_INSTALL_PATH",
 	"STEAM_COMPAT_TOOL_PATHS",
-	*displayServer.DISPLAY_VARIABLES,
+	"DISPLAY",
+	"WAYLAND_DISPLAY",
 	"XAUTHORITY",
 	"DBUS_SESSION_BUS_ADDRESS",
 	"XDG_RUNTIME_DIR",
@@ -1039,7 +1040,8 @@ class WinePrefixDiscovery:
 			if hostRuntime and os.path.isabs(hostRuntime):
 				runnerEnv["WINE_HOST_XDG_RUNTIME_DIR"] = hostRuntime
 			for fallbackKey in (
-				*displayServer.DISPLAY_VARIABLES,
+				"DISPLAY",
+				"WAYLAND_DISPLAY",
 				"XAUTHORITY",
 				"DBUS_SESSION_BUS_ADDRESS",
 				"XDG_RUNTIME_DIR",

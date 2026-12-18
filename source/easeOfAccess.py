@@ -8,7 +8,7 @@ XDG autostart entries, and a display manager's login screen starts what its own 
 from enum import IntEnum
 from typing import NoReturn
 
-from linuxPlatform import branding, launcher, loginScreen, missingAttribute, xdg
+from linuxPlatform import NoLinuxImplementation, branding, launcher, missingAttribute, xdg
 from logHandler import log
 
 
@@ -33,20 +33,20 @@ def willAutoStart(autoStartContext: AutoStartContext) -> bool:
 	"""Whether NVDA starts automatically: at login, or on the display manager's login screen."""
 	if autoStartContext == AutoStartContext.AFTER_LOGON:
 		return xdg.isAutostartEnabled(xdg.autostartEntryName)
-	return loginScreen.isEnabled()
+	# Each display manager keeps its own configuration of what runs on its login screen, and nothing
+	# here reads or writes any of them. The settings that ask this are disabled on Linux, as they are
+	# for a copy of NVDA that is not installed.
+	return False
 
 
 def setAutoStart(autoStartContext: AutoStartContext, enable: bool) -> None:
-	"""Start NVDA after login or on the login screen, or stop it starting there.
+	"""Start NVDA after login, through the user's XDG autostart entry, or stop it starting there.
 
-	When AFTER_LOGON cannot be changed, the user is told why in a message box, as the settings
-	that call this expect it to return.
+	When that cannot be done, the user is told why in a message box, as the settings that call this
+	expect it to return.
 	"""
-	if autoStartContext == AutoStartContext.ON_LOGON_SCREEN:
-		loginScreen.setEnabled(enable)
-		return
 	if autoStartContext != AutoStartContext.AFTER_LOGON:
-		raise ValueError(f"Unknown AutoStartContext: {autoStartContext!r}")
+		raise NoLinuxImplementation(f"easeOfAccess.setAutoStart({autoStartContext.name})")
 	try:
 		# A hidden entry starts nothing, so the command it names matters only when it is not.
 		command = launcher.lastingCommand() if enable else launcher.LAUNCHER_NAME
